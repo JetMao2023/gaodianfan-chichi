@@ -1,0 +1,33 @@
+<view class="page">
+  <text class="eyebrow">搞点饭吃吃 V2.0</text>
+  <view class="title">今天，拆点好吃的。</view>
+  <view class="notice">开发演示 · 临时界面，非视觉定稿。菜品价格与授权图片待采集。</view>
+  <view class="grid">
+    <button wx:for="{{seriesList}}" wx:key="id" class="box" data-id="{{item.id}}" bindtap="selectSeries">
+      <view class="lid"></view><view class="box-label">{{item.name}}</view><text class="subtitle">{{item.subtitle}}</text>
+    </button>
+  </view>
+  <view wx:if="{{phase === 'ready' || phase === 'opening'}}" class="panel">
+    <view class="heading">{{selectedName}}</view>
+    <view class="hint">按住封条向右拖动，松手揭晓；距离不足会取消。</view>
+    <view class="seal" catchtouchstart="touchStart" catchtouchmove="touchMove" catchtouchend="touchEnd" catchtouchcancel="touchCancel">
+      <view class="seal-fill" style="width: {{progress}}%"></view><text class="seal-text">撕开封条 → {{progress}}%</text>
+    </view>
+  </view>
+  <view wx:if="{{phase === 'revealed'}}" class="panel">
+    <block wx:if="{{dish}}">
+      <text class="eyebrow">这次吃点</text><view class="title">{{dish.name}}</view>
+      <block wx:if="{{dish.image}}">
+        <image wx:if="{{!imageFailed}}" class="dish-image" src="{{dish.image}}" mode="aspectFill" binderror="imageError" />
+        <view wx:else class="image-placeholder">菜品摄影暂时无法显示</view>
+      </block>
+      <view wx:else class="image-placeholder">菜品摄影待补齐</view>
+      <view class="description">{{dish.description}}</view>
+      <view class="hint">参考价格：待采集 · 价格等级：待确认</view>
+      <button class="primary" bindtap="copyName">复制菜名</button>
+    </block>
+    <view wx:elif="{{empty}}" class="heading">这个系列暂时没有可抽取的菜品，请换一个系列。</view>
+    <button class="secondary" bindtap="reset">再拆一盒</button>
+    <view class="hint">等概率独立随机，允许连续抽到相同菜品。</view>
+  </view>
+</view>
