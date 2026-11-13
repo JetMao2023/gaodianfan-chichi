@@ -9,7 +9,7 @@
 - [x] 更新 README.md
 - [x] 评估微信开发技术栈与本地开发环境（Issue #1，见 [技术提案](TECH-STACK-RECOMMENDATION.md)）
 - [x] 建立轻量测试方案（见 [测试方案](TEST-PLAN.md)，产品用例随实现补齐）
-- [ ] 核对六个 Codex 基础职能窗口的职责与交接方式
+- [x] 核对六个 Codex 基础职能窗口的职责与交接方式（见 [协作与交接规范](COLLABORATION.md)）
 
 ## 后续阶段（尚未开始）
 - [ ] 核心业务引擎
