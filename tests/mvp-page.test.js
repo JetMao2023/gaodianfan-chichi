@@ -71,3 +71,66 @@ test('late old and secondary touch events cannot complete or cancel a new gestur
   assert.equal(p.draws(), 1); assert.equal(p.data.phase, 'opening');
   end(p, 200, 4); assert.equal(p.draws(), 2); assert.equal(p.data.dish.series, 'drinks');
 });
+
+
+test('positioning waits for rendering and ignores old transitions and in-progress gestures', () => {
+  const renders = [];
+  const measurements = [];
+  const scrolls = [];
+  const p = page(demoDishes, {
+    getWindowInfo: () => ({ windowHeight: 600 }),
+    pageScrollTo: ({ scrollTop, duration }) => scrolls.push({ scrollTop, duration }),
+    createSelectorQuery() {
+      let anchor;
+      return {
+        select(selector) { anchor = selector; return { boundingClientRect() {} }; },
+        selectViewport: () => ({ scrollOffset() {} }),
+        exec(callback) { measurements.push({ anchor, callback }); },
+      };
+    },
+  });
+  p.setData = function (patch, callback) {
+    Object.assign(this.data, patch);
+    if (callback) renders.push(callback);
+  };
+  const offscreen = [{ top: 640, bottom: 790 }, { scrollTop: 20 }];
+  const visible = [{ top: 80, bottom: 230 }, { scrollTop: 20 }];
+
+  select(p, 'rice');
+  select(p, 'drinks');
+  assert.equal(measurements.length, 0);
+  renders.shift()();
+  assert.equal(measurements.length, 0);
+  renders.shift()();
+  const seal = measurements.shift();
+  assert.equal(seal.anchor, '#seal-area');
+  start(p);
+  seal.callback(offscreen);
+  assert.deepEqual(scrolls, []);
+  end(p, 50);
+  assert.equal(renders.length, 0);
+
+  start(p, 2);
+  end(p, 150, 2);
+  end(p, 150, 2);
+  assert.equal(renders.length, 1);
+  renders.shift()();
+  const result = measurements.shift();
+  assert.equal(result.anchor, '#result-actions');
+  result.callback(offscreen);
+  p.copyName();
+  p.imageError();
+  assert.equal(renders.length, 0);
+  assert.deepEqual(scrolls, [{ scrollTop: 660, duration: 0 }]);
+
+  p.reset();
+  renders.shift()();
+  assert.equal(measurements[0].anchor, '#seal-area');
+  measurements.shift().callback(visible);
+  assert.equal(scrolls.length, 1);
+  select(p);
+  renders.shift()();
+  p.onHide();
+  measurements.shift().callback(offscreen);
+  assert.equal(scrolls.length, 1);
+});

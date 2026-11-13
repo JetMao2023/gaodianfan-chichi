@@ -1,6 +1,7 @@
 .page { padding: 40rpx 28rpx 80rpx; }
 .eyebrow { font-size: 24rpx; letter-spacing: 3rpx; color: #746656; }
 .title { font-size: 48rpx; font-weight: 700; margin: 18rpx 0 24rpx; }
+#result-actions .title { overflow-wrap: break-word; word-break: break-word; }
 .notice, .hint { font-size: 25rpx; line-height: 1.7; color: #766c60; }
 .notice { padding: 20rpx; border: 1rpx solid #c8bcac; border-radius: 12rpx; }
 .grid { display: flex; flex-wrap: wrap; gap: 24rpx; margin: 42rpx 0; }
