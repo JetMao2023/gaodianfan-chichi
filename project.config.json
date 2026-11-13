@@ -1,0 +1,15 @@
+{
+  "description": "搞点饭吃吃 V2.0 开发演示",
+  "miniprogramRoot": "./",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "gaodianfan-chichi",
+  "setting": {"es6": true, "minified": true},
+  "packOptions": {"ignore": [
+    {"type": "folder", "value": "tests"},
+    {"type": "folder", "value": "docs"},
+    {"type": "file", "value": "AGENTS.md"},
+    {"type": "file", "value": "README.md"},
+    {"type": "file", "value": "src/data/validate-catalog.js"}
+  ]}
+}

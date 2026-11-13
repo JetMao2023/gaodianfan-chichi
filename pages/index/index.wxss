@@ -1,0 +1,21 @@
+.page { padding: 40rpx 28rpx 80rpx; }
+.eyebrow { font-size: 24rpx; letter-spacing: 3rpx; color: #746656; }
+.title { font-size: 48rpx; font-weight: 700; margin: 18rpx 0 24rpx; }
+.notice, .hint { font-size: 25rpx; line-height: 1.7; color: #766c60; }
+.notice { padding: 20rpx; border: 1rpx solid #c8bcac; border-radius: 12rpx; }
+.grid { display: flex; flex-wrap: wrap; gap: 24rpx; margin: 42rpx 0; }
+.box { position: relative; width: 46%; min-height: 190rpx; padding: 0 12rpx 22rpx; background: #e4be7c; border: 2rpx solid #64513a; border-radius: 8rpx; box-shadow: 6rpx 8rpx 0 #b89b70; overflow: hidden; }
+.lid { height: 28rpx; background: #f4dba9; border-bottom: 2rpx solid #64513a; }
+.box-label { font-weight: 700; margin-top: 24rpx; font-size: 29rpx; }
+.subtitle { font-size: 23rpx; }
+.panel { background: #fffdf7; padding: 30rpx; border-radius: 18rpx; border: 1rpx solid #d5c9b8; }
+.heading { font-size: 34rpx; font-weight: 700; margin-bottom: 18rpx; }
+.seal { position: relative; height: 112rpx; background: #e8d8bc; border: 2rpx dashed #8f6f41; margin-top: 28rpx; text-align: center; }
+.seal-fill { position: absolute; height: 100%; background: #d0ae76; }
+.seal-text { position: relative; line-height: 112rpx; font-size: 30rpx; }
+.image-placeholder { height: 240rpx; background: #eee8de; color: #746656; display: flex; justify-content: center; align-items: center; }
+.dish-image { width: 100%; height: 320rpx; }
+.description { font-size: 28rpx; margin: 20rpx 0; }
+.primary, .secondary { margin-top: 24rpx; border-radius: 10rpx; }
+.primary { background: #292720; color: white; }
+.secondary { background: #e9dfd0; color: #292720; margin-bottom: 20rpx; }

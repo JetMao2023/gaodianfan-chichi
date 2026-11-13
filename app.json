@@ -1,0 +1,5 @@
+{
+  "pages": ["pages/index/index"],
+  "window": {"navigationBarTitleText": "搞点饭吃吃", "navigationBarBackgroundColor": "#f5f0e8", "navigationBarTextStyle": "black"},
+  "style": "v2"
+}
