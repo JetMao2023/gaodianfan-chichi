@@ -12,13 +12,18 @@ function createPage(dishes = demoDishes, random = Math.random, api) {
   return {
     data: { seriesList, phase: 'idle', selectedName: '', progress: 0, dish: null, empty: false, imageFailed: false },
     onLoad() {
+      this.positionToken = 0;
       this.box = createOpenBox(dishes, random);
       this.platform = createWechat(api || (typeof wx === 'undefined' ? null : wx));
     },
-    sync() {
+    sync(changes = {}, anchor) {
       const state = this.box.getState();
-      this.setData({ phase: state.phase, dish: state.result && state.result.ok ? state.result.dish : null,
-        empty: !!(state.result && !state.result.ok) });
+      const token = anchor ? ++this.positionToken : null;
+      const current = () => token === this.positionToken && this.box.getState().phase === state.phase;
+      this.setData({ ...changes, phase: state.phase, dish: state.result && state.result.ok ? state.result.dish : null,
+        empty: !!(state.result && !state.result.ok) }, anchor ? () => {
+        if (current()) this.platform.revealArea(anchor, current);
+      } : undefined);
     },
     selectSeries(event) {
       const id = event.currentTarget.dataset.id;
@@ -26,13 +31,13 @@ function createPage(dishes = demoDishes, random = Math.random, api) {
       if (!selected) return;
       this.round = null;
       this.box.selectSeries(id);
-      this.setData({ selectedName: selected.name, progress: 0, imageFailed: false });
-      this.sync();
+      this.sync({ selectedName: selected.name, progress: 0, imageFailed: false }, '#seal-area');
     },
     touchStart(event) {
       if (!event.touches || event.touches.length !== 1) return;
       const round = this.box.begin();
       if (!round) return;
+      this.positionToken++;
       this.round = round;
       this.touchId = event.touches[0].identifier;
       this.startX = event.touches[0].clientX;
@@ -55,12 +60,12 @@ function createPage(dishes = demoDishes, random = Math.random, api) {
       this.distance = Math.max(0, touch.clientX - this.startX);
       const round = this.round;
       this.round = null;
-      if (this.distance >= 120) {
+      const completed = this.distance >= 120;
+      if (completed) {
         this.box.complete(round);
         this.platform.feedback('open');
       } else { this.box.cancel(round); }
-      this.setData({ progress: 0 });
-      this.sync();
+      this.sync({ progress: 0 }, completed ? '#result-actions' : undefined);
     },
     touchCancel(event) {
       if (event && (!event.changedTouches || !event.changedTouches.some(item => item.identifier === this.touchId))) return;
@@ -69,13 +74,15 @@ function createPage(dishes = demoDishes, random = Math.random, api) {
       this.setData({ progress: 0 });
       this.sync();
     },
-    onHide() { if (this.box) this.touchCancel(); },
-    onUnload() { if (this.box) this.touchCancel(); },
+    onHide() {
+      this.positionToken++;
+      if (this.box) this.touchCancel();
+    },
+    onUnload() { this.onHide(); },
     reset() {
       this.round = null;
       this.box.reset();
-      this.setData({ progress: 0, imageFailed: false });
-      this.sync();
+      this.sync({ progress: 0, imageFailed: false }, '#seal-area');
     },
     copyName() { if (this.data.dish) this.platform.copyName(this.data.dish.name); },
     imageError() { this.setData({ imageFailed: true }); },
