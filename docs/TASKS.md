@@ -15,7 +15,8 @@
 
 - [x] 用户确认由 Windows 本地 Codex 担任唯一日常任务协调入口，[Issue #7](https://github.com/JetMao2023/gaodianfan-chichi/issues/7) 保留为总控日志。
 - [x] 建立六份职能规则与统一交接模板，见 [协作规范](COLLABORATION.md)。
-- [ ] 按任务逐步建立其余五个本地职能窗口。
+- [x] 五个独立职能聊天已完成初始配置，保留供专项讨论和人工复核。
+- [x] 首次协作演练通过，用户批准 01 按任务启动职能子智能体作为默认模式。
 - [ ] 评审 PR #14，并在获得合并授权后处理与 PR #13 的共同文档。
 - [x] PR #13 的 Windows 编译及模拟器五系列首页已验证，见 [Issue #11 记录](https://github.com/JetMao2023/gaodianfan-chichi/issues/11#issuecomment-6843306732)。
 - [ ] 后续按 #12 验收 PR #13 的模拟器完整流程、真机触摸和触觉、包体；正式 AppID 另待确认。
