@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三档卡面 · 搞点饭吃吃</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Microsoft YaHei",sans-serif;color:#f4eef3;background:#141218}*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 42%,#292333,#141218 69%)}main{margin:auto;max-width:450px;padding:clamp(18px,4svh,39px) 20px 16px;text-align:center}h1{font-size:20px;margin:0;letter-spacing:.08em}.selector{display:flex;justify-content:center;gap:8px;margin:16px 0 0}button{min-height:44px;padding:0 17px;border:1px solid #ffffff35;border-radius:999px;color:inherit;background:#ffffff0a;font:inherit;cursor:pointer}button:focus-visible,.card:focus-visible{outline:2px solid #d2bdff;outline-offset:5px}button[aria-pressed=true]{background:#e6d5ea;color:#221c27;font-weight:650}.stage{--glow:190 100 59;--wash:#e09d74;--rim:#d58a64;--spot:#ffba8e;--quiet:.27;--peak:.73;position:relative;display:grid;place-items:center;height:clamp(310px,55svh,475px);isolation:isolate}.stage[data-tier=silver]{--glow:114 180 247;--wash:#c6e4ff;--rim:#8dbcf2;--spot:#d4efff;--quiet:.3;--peak:.82}.stage[data-tier=gold]{--glow:225 175 93;--wash:#ffcf81;--rim:#efd7a4;--spot:#fff0b9;--quiet:.31;--peak:.86}
+.halo{position:absolute;inset:10% 0;background:radial-gradient(ellipse at center,rgb(var(--glow) / .86),rgb(var(--glow) / .18) 45%,transparent 71%);opacity:0;pointer-events:none;transform:none}
+.rig{width:min(54vw,224px);aspect-ratio:2/3;perspective:970px;z-index:1}.turn{height:100%;transform-style:preserve-3d}.card{--rx:0deg;--ry:0deg;--lx:55%;--ly:30%;position:relative;width:100%;height:100%;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .42s cubic-bezier(.18,1.4,.39,1);touch-action:none;user-select:none}.card.pulling{transition:none}
+.face{position:absolute;inset:0;border-radius:17px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.front{background:#252021 url(mobile-prototype/dish.png) center/cover no-repeat;isolation:isolate;box-shadow:0 24px 49px #0008,inset 0 0 0 1px var(--rim);transform:translateZ(.65px)}.back{display:grid;place-items:center;transform:rotateY(180deg) translateZ(.65px);background:repeating-linear-gradient(130deg,#ffffff03 0 1px,transparent 1px 5px),linear-gradient(156deg,#52465c,#1d1a21 48%,#2b2631);border:1px solid #ad99bc90;box-shadow:0 24px 49px #0008;color:#d6c4df;font-size:17px;font-weight:650;letter-spacing:.15em}
+.front::before,.texture,.light,.local{position:absolute;inset:0;content:"";pointer-events:none}.front::before{background:linear-gradient(#0d1017bc,transparent 29%,transparent 70%,#141018e6)}
+.texture{background:repeating-linear-gradient(115deg,var(--wash) 0 .7px,transparent .7px 3.5px);opacity:.2;mask-image:linear-gradient(#000 10%,#0003 55%,#000 100%);mix-blend-mode:screen}
+[data-tier=silver] .texture{background:repeating-linear-gradient(138deg,var(--wash) 0 1px,transparent 1px 3.4px);opacity:.27}
+[data-tier=gold] .texture{background:repeating-linear-gradient(108deg,var(--wash) 0 .5px,transparent .5px 6px);opacity:.22}
+.light{background:linear-gradient(117deg,transparent 28%,var(--wash) 49%,transparent 68%);background-size:210% 160%;background-position:var(--lx) var(--ly);mix-blend-mode:screen;opacity:.35}
+[data-tier=silver] .light{background-image:linear-gradient(130deg,transparent 36%,#d4efff 49%,transparent 57%);opacity:.51}
+[data-tier=gold] .light{background-image:linear-gradient(115deg,transparent 28%,#dabc9a 42%,#f8dca9 48%,#dabbec 52%,transparent 64%);opacity:.46}
+.local{background:radial-gradient(ellipse 58% 35% at var(--lx) var(--ly),var(--spot),transparent 73%);mix-blend-mode:screen;opacity:.34}
+[data-tier=silver] .local{opacity:.42}[data-tier=gold] .local{opacity:.46}
+.front h2,.tier{position:absolute;z-index:2;margin:0;text-shadow:0 2px 8px #000}.front h2{font-size:25px;top:17px;left:15px}.tier{bottom:17px;left:15px;color:#fff7ea;font-size:14px;font-weight:600}
+.actions{display:grid;justify-items:center;gap:8px}.caption,.instruction{margin:0;font-size:12px;color:#bfb4c4}.caption{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+.demo-pack{position:absolute;left:50%;top:68%;width:min(58vw,246px);height:32%;transform:translateX(-50%);z-index:2;pointer-events:none;background:#24202a url(mobile-prototype/pack.png) center 45%/100% auto;border-radius:4px 4px 12px 12px;box-shadow:0 9px 30px #0008}.demo-pack[hidden]{display:none}.extract{position:absolute;inset:0;display:grid;place-items:center}
+</style></head>
+<body><main><h1>三档卡面</h1>
+<div class="selector" role="group" aria-label="材质档次"><button data-tone="bronze" aria-pressed="true">青铜</button><button data-tone="silver" aria-pressed="false">白银</button><button data-tone="gold" aria-pressed="false">黄金</button></div>
+<div class="stage" id="stage" data-tier="bronze">
+ <div class="halo" id="halo" aria-hidden="true"></div>
+ <div class="demo-pack" id="demoPack" hidden></div><div class="extract" id="extract"><div class="rig"><div class="turn" id="turn"><article class="card" id="card" aria-label="卤肉饭">
+  <div class="face front"><div class="texture"></div><div class="light"></div><div class="local"></div><h2>卤肉饭</h2><span class="tier" id="tier">青铜</span></div>
+  <div class="face back" aria-hidden="true">搞点饭吃吃</div>
+ </article></div></div></div>
+</div>
+<div class="actions"><button id="replay">重播完整揭晓</button><p class="instruction">按住卡面拖动，查看局部反光</p></div>
+<p class="caption">菜品图为生成占位</p></main>
+<script>
+const get=id=>document.getElementById(id);
+const stage=get('stage'), halo=get('halo'), turn=get('turn'), card=get('card');
+const buttons=[...document.querySelectorAll('[data-tone]')];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let flip, glow, pull, draw, packExit, sequence = 0;
+function rest(){
+ pull=null;card.classList.remove('pulling');
+ for(const name of ['--rx','--ry','--lx','--ly'])card.style.removeProperty(name);
+}
+async function reveal(){
+ const token=++sequence, pack=get('demoPack'), extract=get('extract');
+ rest();flip?.cancel();glow?.cancel();draw?.cancel();packExit?.cancel();halo.style.opacity='0';
+ const style=getComputedStyle(stage), steady=Number(style.getPropertyValue('--quiet')), peak=Number(style.getPropertyValue('--peak'));
+ if(reduced.matches){pack.hidden=true;halo.style.opacity=steady;return}
+ pack.hidden=false;
+ const cardBounds=turn.getBoundingClientRect(), lip=pack.getBoundingClientRect().top;
+ const start=lip-cardBounds.top, clear=lip-cardBounds.bottom-3;
+ flip=turn.animate([{transform:'rotateY(-180deg)'},{transform:'rotateY(-180deg)'}],{duration:610,fill:'both'});
+ draw=extract.animate([{transform:'translateY('+start+'px)'},{transform:'translateY('+clear+'px)'}],{duration:610,easing:'ease-out',fill:'both'});
+ try{await draw.finished}catch{return}
+ if(token!==sequence)return;
+ flip.cancel();draw.cancel();
+ draw=extract.animate([{transform:'translateY('+clear+'px)'},{transform:'translateY(0)'}],{duration:560,easing:'ease-out'});
+ flip=turn.animate([{transform:'rotateY(-180deg)'},{transform:'rotateY(0deg)'}],{duration:560,easing:'ease-out'});
+ packExit=pack.animate([{opacity:1},{opacity:0,transform:'translate(-50%,30px)'}],{duration:350,fill:'both'});
+ glow=halo.animate([{opacity:.05},{opacity:peak,offset:.75},{opacity:steady}],{duration:740,fill:'both'});
+ try{await packExit.finished}catch{return}
+ if(token===sequence){pack.hidden=true;packExit.cancel()}
+}
+buttons.forEach(button=>button.addEventListener('click',()=>{
+ stage.dataset.tier=button.dataset.tone;get('tier').textContent=button.textContent;
+ for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
+ reveal();
+}));
+get('replay').addEventListener('click',reveal);
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+card.addEventListener('pointerdown',e=>{
+ if(pull||e.button!==0||flip?.playState==='running')return;
+ pull={id:e.pointerId,rect:card.getBoundingClientRect()};card.setPointerCapture(e.pointerId);card.classList.add('pulling');
+});
+card.addEventListener('pointermove',e=>{
+ if(pull?.id!==e.pointerId)return;
+ const x=clamp((e.clientX-pull.rect.left)/pull.rect.width,0,1),y=clamp((e.clientY-pull.rect.top)/pull.rect.height,0,1);
+ card.style.setProperty('--lx',x*100+'%');card.style.setProperty('--ly',y*100+'%');
+ if(!reduced.matches){card.style.setProperty('--rx',(0.5-y)*26+'deg');card.style.setProperty('--ry',(x-.5)*28+'deg')}
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])card.addEventListener(type,e=>{if(pull?.id===e.pointerId)rest()});
+halo.style.opacity=getComputedStyle(stage).getPropertyValue('--quiet');
+</script></body></html>

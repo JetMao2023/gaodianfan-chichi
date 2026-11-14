@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搞点饭吃吃</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#101014;color:#f5f2fa}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 30%,#292331,#101014 62%)}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,[tabindex]:focus-visible{outline:2px solid #c1b7ff;outline-offset:4px}[hidden]{display:none!important}
+main{max-width:470px;margin:auto;padding:24px 20px 18px;text-align:center}
+header{display:flex;align-items:center;gap:8px;text-align:left}h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.1em}.mark{width:19px;height:3px;background:#dfd8ed;transform:rotate(-25deg);box-shadow:0 5px #dfd8ed,0 -5px #dfd8ed;border-radius:2px}
+.hint{font-size:14px;color:#cac2d1;margin:19px 0 0;min-height:20px}
+.stage{--pack-w:clamp(132px,38vw,172px);--card-w:clamp(170px,54vw,235px);position:relative;height:clamp(357px,56svh,460px);display:grid;place-items:center;isolation:isolate}
+.packet{position:absolute;width:var(--pack-w);aspect-ratio:1/1.98;top:54%;left:50%;translate:-50% -40%;pointer-events:none}
+.packet-front{z-index:3}.packet-front.back-side .pack-image{filter:brightness(.82)}.packet-front.back-side .pack-lid{filter:brightness(calc(.82 * var(--seal-glint,1)))}.packet-front.back-side .packet-name{display:none}.packet-front:not(.back-side)>.view-mark{display:none}.packet-back{z-index:1}
+.pack-view{z-index:4;perspective:620px}.pack-view[hidden]{display:none}.view-object{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--yaw,0deg)) rotateX(var(--pitch,0deg))}
+.view-face,.view-edge{position:absolute;inset:0;backface-visibility:hidden}.view-face{background:url(pack.png) center/150% 100% no-repeat}
+.view-front{transform:translateZ(3px)}.view-back{transform:rotateY(180deg) translateZ(3px);filter:brightness(.82)}
+.view-edge{left:calc(50% - 3px);width:6px;background:linear-gradient(#bbb1d8,#393841 13%,#191922 90%,#837a98)}
+.view-edge.left{transform:translateX(calc(var(--pack-w) / -2)) rotateY(-90deg)}.view-edge.right{transform:translateX(calc(var(--pack-w) / 2)) rotateY(90deg)}
+.view-mark{position:absolute;inset:38% 16% auto;color:#c4bdd0;text-align:left;font-size:9px;line-height:1.7;letter-spacing:.1em}.view-mark strong{font-size:15px;color:#f0ebf7}.view-mark i{display:block;height:14px;margin-top:9px;background:repeating-linear-gradient(90deg,#d7d0e1 0 1px,transparent 1px 4px);width:48%;opacity:.6}
+.inspect{position:absolute;inset:calc(5.6% + 29px) 0 0;touch-action:none;pointer-events:auto;cursor:grab}.inspect:active{cursor:grabbing}
+.stage.inspecting .packet-front{visibility:hidden}.stage.inspecting .packet-front .gesture,.stage.inspecting .packet-front .inspect{visibility:visible;z-index:6}
+.sound{margin-left:auto;min-height:36px;padding:0 10px;background:#ffffff0b;border:1px solid #ffffff30;border-radius:12px;font-size:12px}.sound[aria-pressed=false]{color:#b8aebf}
+.pack-mouth{position:absolute;top:5.6%;left:2%;right:2%;height:16px;transform:translateY(-50%) scaleY(.12);opacity:0;border-radius:50%;background:#100e18;border:1px solid #706a8c;box-shadow:inset 0 4px 4px #000;transition:transform .25s ease,opacity .22s ease}.open .pack-mouth{transform:translateY(-50%) scaleY(1);opacity:1}
+.card-world{position:absolute;inset:0;z-index:2;pointer-events:none}.stage.clear-mouth .card-world{z-index:4}
+.stage.revealed .card-world{pointer-events:none}
+.pack-image{position:absolute;inset:0;background:url(pack.png) center/150% 100% no-repeat}
+.pack-bottom{clip-path:inset(5.6% 0 0);}.pack-lid{clip-path:inset(0 0 94.4%);filter:brightness(var(--seal-glint,1))}
+.open .pack-lid{animation:seal-detach 420ms cubic-bezier(.27,.6,.38,1) both}
+@keyframes seal-detach{
+  0%,11%{transform:translate(0,0);filter:brightness(2.15);opacity:1}
+  42%{transform:translate(0,-14px);filter:brightness(1.27);opacity:1}
+  78%{transform:translate(22px,-14px);filter:brightness(1);opacity:.92}
+  100%{transform:translate(48px,-14px);opacity:0}
+}
+.stage.revealed .pack-mouth{transition:opacity .32s ease}
+@media(prefers-reduced-motion:reduce){.open .pack-lid{animation-duration:1ms}}
+
+.packet-name{position:absolute;top:52%;left:0;right:0;font-weight:750;font-size:clamp(15px,5vw,22px);letter-spacing:.12em;text-shadow:0 2px 9px #000}
+.seam{position:absolute;top:5.6%;left:7%;right:7%;height:2px;background:#b0acd327;display:flex;align-items:center}.cut{height:2px;width:var(--cut,0%);background:#e8d5ff;box-shadow:0 0 12px #af93ff}.dot{width:8px;height:8px;border-radius:50%;background:#f4eaff;box-shadow:0 0 12px 3px #9974ff;position:absolute;left:var(--cut,0%);translate:-50% 0}
+.gesture{position:absolute;top:calc(5.6% - 27px);left:4%;right:4%;height:56px;pointer-events:auto;touch-action:none;cursor:ew-resize}
+.open .gesture,.open .inspect,.open .seam{display:none}
+.stage.revealed .packet-front,.stage.revealed .packet-back{opacity:0;transform:translateY(42px) scale(.92);transition:opacity .42s ease, transform .42s ease}
+.card-slot{width:var(--card-w);aspect-ratio:2/3;position:absolute;left:50%;top:49%;translate:-50% -50%;z-index:1;perspective:660px;pointer-events:none}
+.stage.revealed .card-slot{z-index:3;pointer-events:auto}
+.card{--rx:0deg;--ry:0deg;--x:50%;--y:50%;--fx:#e0a26e80;--rim:#e0a26e55;position:relative;width:100%;height:100%;border-radius:17px;overflow:hidden;touch-action:none;isolation:isolate;text-align:left;background:#211b1c url(dish.png) center/cover no-repeat;box-shadow:0 22px 58px #0009,inset 0 0 0 1px var(--rim);transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .38s cubic-bezier(.18,1.48,.41,1);will-change:transform}
+.card.active{transition:none}.card[data-tier=silver]{--fx:#c5e4ffb0;--rim:#b4d6f76e}.card[data-tier=gold]{--fx:#ffcf6da0;--rim:#ffe29d9e}
+.card::before,.card::after{content:"";position:absolute;inset:0;pointer-events:none}
+.card::before{background:linear-gradient(#120f18b0,transparent 26%,transparent 66%,#130f19c4)}
+.card::after{background:radial-gradient(ellipse at var(--x) var(--y),var(--fx),transparent 63%),linear-gradient(114deg,transparent 24%,var(--rim) 52%,transparent 76%);background-size:100% 100%,180% 180%;background-position:center,var(--x) var(--y);mix-blend-mode:screen;opacity:.64;z-index:1}
+.card h2,.tier,.copy{position:absolute;z-index:2}.card h2{margin:0;top:17px;left:15px;right:53px;font-size:23px;letter-spacing:.07em}.tier{bottom:16px;left:16px;font-weight:650;font-size:14px}.copy{top:5px;right:5px;width:44px;height:44px;background:#10101469;border:0;border-radius:12px;display:grid;place-items:center}.copy svg{width:20px}
+.controls{min-height:87px;display:grid;gap:10px;justify-items:center}.tiers{display:flex;gap:7px}.tiers button,.reset{padding:8px 15px;border-radius:999px;border:1px solid #ffffff30;background:#ffffff0d}.tiers [aria-pressed=true]{background:#dbd5ed;color:#211b29;font-weight:650}.reset{font-size:13px}.caption{color:#a9a0ad;font-size:11px;margin:14px 0 0}
+.toast{position:fixed;bottom:24px;left:50%;translate:-50%;padding:8px 16px;background:#26222e;border:1px solid #ffffff35;border-radius:12px;white-space:nowrap;z-index:8}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style></head>
+<body><main><header><span class="mark" aria-hidden="true"></span><h1>搞点饭吃吃</h1><button type="button" class="sound" id="sound" aria-pressed="false" aria-label="音效">音效关</button></header>
+<p class="hint" id="hint">从亮点向右划 · 拖动包身查看</p>
+<div class="stage" id="stage">
+  <div class="packet packet-back" id="back"><div class="pack-mouth"></div></div>
+  <div class="packet pack-view" id="view" hidden aria-hidden="true">
+    <div class="view-object" id="view-object">
+      <div class="view-face view-front"><div class="packet-name">搞点饭吃吃</div><div class="seam"><span class="dot"></span></div></div>
+      <div class="view-face view-back"><div class="view-mark"><strong>搞点饭吃吃</strong><br>饭类菜品盲盒<i></i></div><div class="seam"><span class="dot"></span></div></div>
+      <div class="view-edge left"></div><div class="view-edge right"></div>
+    </div>
+  </div>
+  <div class="packet packet-front" id="packet">
+    <div class="pack-image pack-bottom"></div><div class="pack-image pack-lid"></div>
+    <div class="packet-name">搞点饭吃吃</div><div class="seam"><div class="cut"></div><span class="dot"></span></div>
+    <div class="view-mark" aria-hidden="true"><strong>搞点饭吃吃</strong><br>饭类菜品盲盒<i></i></div>
+    <div class="inspect" id="inspect" aria-label="拖动包身查看正面、侧面和背面"></div>
+    <div class="gesture" id="gesture" tabindex="0" role="button" aria-label="拆开卡包，向右划，或按回车"></div>
+  </div>
+  <div class="card-world" id="world"><div class="card-slot" id="slot" hidden>
+    <article class="card" id="card" data-tier="bronze" aria-label="卤肉饭卡面">
+      <h2>卤肉饭</h2><button class="copy" id="copy" aria-label="复制菜名"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 6V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h1"/></svg></button><span class="tier" id="tier">青铜</span>
+    </article>
+  </div></div>
+</div>
+<div class="controls" id="controls" hidden><div class="tiers" aria-label="档次样式">
+<button type="button" data-tone="bronze" aria-pressed="true">青铜</button><button type="button" data-tone="silver" aria-pressed="false">白银</button><button type="button" data-tone="gold" aria-pressed="false">黄金</button>
+</div><button type="button" class="reset" id="reset">再拆一包</button></div>
+<p class="caption">菜品图为生成占位</p><div id="toast" class="toast" role="status" hidden></div>
+</main>
+<script src="foley.js"></script>
+<script>
+const get=id=>document.getElementById(id);
+const stage=get('stage'), hint=get('hint');
+let packet=get('packet'), gesture=get('gesture');
+const slot=get('slot'), world=get('world'), card=get('card'), controls=get('controls'), toast=get('toast');
+let back=get('back');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let drag,tilt,anim,opening=false,timer,rubIdle;
+const view=get('view'), viewObject=get('view-object'), soundButton=get('sound');
+let inspect=get('inspect');
+const frontTemplate=packet.cloneNode(true), backTemplate=back.cloneNode(true);
+let repacking=false;
+let look, spinFrame, yaw=0, pitch=0;
+const foley=window.packFoley;
+let soundOn=false;
+const sound=name=>foley?.play(name);
+soundButton.addEventListener('click',()=>{
+ if(!foley)return;
+ soundOn=!soundOn;foley.setMuted(!soundOn);
+ soundButton.setAttribute('aria-pressed',String(soundOn));soundButton.textContent=soundOn?'音效开':'音效关';
+});
+const nearestFace=yaw=>Math.round(yaw/180)*180;
+function applyFace(){
+ packet.classList.toggle('back-side',Math.abs(nearestFace(yaw)/180)%2===1);
+ view.hidden=true;stage.classList.remove('inspecting');
+}
+function settleFace(){
+ cancelAnimationFrame(spinFrame);look=null;yaw=nearestFace(yaw)%360;pitch=0;showLook();applyFace();
+}
+function showLook(){
+ viewObject.style.setProperty('--yaw',yaw+'deg');viewObject.style.setProperty('--pitch',pitch+'deg');
+}
+function faceFront(){
+ cancelAnimationFrame(spinFrame);look=null;yaw=0;pitch=0;showLook();applyFace();
+}
+function bindInspect(){
+inspect.addEventListener('pointerdown',e=>{
+ if(opening||drag||look||e.button!==0)return;
+ cancelAnimationFrame(spinFrame);look={id:e.pointerId,x:e.clientX,y:e.clientY};
+ inspect.setPointerCapture(e.pointerId);
+});
+inspect.addEventListener('pointermove',e=>{
+ if(look?.id!==e.pointerId)return;
+ const dx=e.clientX-look.x, dy=e.clientY-look.y;
+ if(!dx&&!dy)return;
+ view.hidden=false;stage.classList.add('inspecting');
+ yaw+=dx*1.4;pitch=Math.max(-16,Math.min(16,pitch-dy*.33));
+ look={id:e.pointerId,x:e.clientX,y:e.clientY};showLook();
+});
+function stopLook(e){
+ if(look?.id!==e.pointerId)return;
+ look=null;
+ if(reduced.matches||e.type!=='pointerup'){settleFace();return}
+ const from=yaw, fromPitch=pitch, target=nearestFace(from), start=performance.now();
+ function snap(now){
+   if(opening||drag||look)return;
+   const t=Math.min(1,(now-start)/170);
+   const ease=1-(1-t)**3;
+   yaw=from+(target-from)*ease;pitch=fromPitch*(1-ease);showLook();
+   if(t<1)spinFrame=requestAnimationFrame(snap);
+   else settleFace();
+ }
+ spinFrame=requestAnimationFrame(snap);
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])inspect.addEventListener(type,stopLook);
+}
+bindInspect();
+const width=()=>Math.max(64,gesture.clientWidth*.72);
+function pulse(ms){try{navigator.vibrate?.(ms)}catch{}}
+function stopRub(){clearTimeout(rubIdle);foley?.rub(false)}
+function relaxPack(){stopRub();packet.style.removeProperty('--seal-glint')}
+function resetCut(){relaxPack();packet.style.setProperty('--cut','0%');hint.textContent='从亮点向右划 · 拖动包身查看'}
+function openPack(){
+ if(opening)return;
+ opening=true;settleFace();gesture.blur();relaxPack();packet.classList.add('open');back.classList.add('open');hint.textContent='';slot.hidden=false;slot.inert=true;pulse(32);sound('peel');
+ const s=slot.getBoundingClientRect(), p=packet.getBoundingClientRect(), w=world.getBoundingClientRect();
+ const mouth=p.top+p.height*.056, center=s.top+s.height/2;
+ const scale=Math.min(.61,p.width*.84/s.width,(mouth-w.top-8)/s.height);
+ const transform=(y,z)=>'translateY('+(y-center)+'px) scale('+z+')';
+ const begin=transform(mouth+s.height*scale/2+4,scale);
+ const clear=transform(mouth-s.height*scale/2-2,scale);
+ const duration=reduced.matches?1:1010, riseAt=.40, clearAt=.78;
+ world.style.clipPath='inset(0 0 '+Math.max(0,w.bottom-mouth)+'px 0)';
+ const motion=anim=slot.animate([
+   {transform:begin,offset:0},{transform:begin,offset:riseAt,easing:'cubic-bezier(.35,.12,.27,.96)'},
+   {transform:clear,offset:clearAt,easing:'cubic-bezier(.24,.42,.32,1)'},{transform:'translateY(0) scale(1)',offset:1}
+ ],{duration,fill:'both'});
+ let emerged=false, cleared=false;
+ function updateLayers(){
+   if(anim!==motion||motion.playState==='idle'||motion.playState==='finished')return;
+   const progress=Number(motion.currentTime)/duration;
+   if(progress>=riseAt&&!emerged){emerged=true;sound('slide')}
+   if(progress>=clearAt&&!cleared){cleared=true;stage.classList.add('clear-mouth');world.style.clipPath=''}
+   requestAnimationFrame(updateLayers);
+ }
+ requestAnimationFrame(updateLayers);
+ motion.onfinish=()=>{
+   if(!emerged)sound('slide');
+   stage.classList.add('clear-mouth','revealed');world.style.clipPath='';slot.inert=false;controls.hidden=false;
+   hint.textContent='按住卡面，向任意方向倾斜';sound('reveal');motion.cancel();
+ };
+}
+function bindGesture(){
+gesture.addEventListener('pointerdown',e=>{
+ if(opening||drag||look||e.button!==0)return;
+ settleFace();drag={id:e.pointerId,x:e.clientX,last:e.clientX,time:0,peak:false};gesture.setPointerCapture(e.pointerId);pulse(9);sound('touch');
+});
+gesture.addEventListener('pointermove',e=>{
+ if(drag?.id!==e.pointerId)return;
+ const delta=Math.max(0,e.clientX-drag.x);
+ const t=Math.min(1,delta/width());packet.style.setProperty('--seal-glint',1+t*.35);
+ packet.style.setProperty('--cut',100*t+'%');hint.textContent=delta>=width()?'松手拆开':'从亮点向右划';
+ if(e.clientX-drag.last>=11&&e.timeStamp-drag.time>=48){pulse(11);foley?.rub(true,Math.min(.75,.16+(e.clientX-drag.last)*.017));clearTimeout(rubIdle);rubIdle=setTimeout(stopRub,85);if(!drag.peak&&t>=.5){drag.peak=true;sound('tear')}drag.last=e.clientX;drag.time=e.timeStamp}
+});
+gesture.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;const ok=e.clientX-drag.x>=width();drag=null;ok?openPack():resetCut()});
+function cancelDrag(e){if(drag?.id===e.pointerId){drag=null;resetCut()}}
+gesture.addEventListener('pointercancel',cancelDrag);gesture.addEventListener('lostpointercapture',cancelDrag);
+gesture.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPack()}});
+}
+bindGesture();
+const clamp=v=>Math.max(0,Math.min(1,v));
+function orient(e){
+ if(!tilt)return;
+ const x=clamp((e.clientX-tilt.rect.left)/tilt.rect.width), y=clamp((e.clientY-tilt.rect.top)/tilt.rect.height);
+ card.style.setProperty('--x',x*100+'%');card.style.setProperty('--y',y*100+'%');
+ if(!reduced.matches){card.style.setProperty('--rx',(0.5-y)*25+'deg');card.style.setProperty('--ry',(x-.5)*26+'deg')}
+}
+card.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button')||tilt||e.button!==0)return;
+ tilt={id:e.pointerId,rect:card.getBoundingClientRect()};card.setPointerCapture(e.pointerId);card.classList.add('active');orient(e)
+});
+card.addEventListener('pointermove',e=>{if(tilt?.id===e.pointerId)orient(e)});
+function settle(e){if(e&&tilt?.id!==e.pointerId)return;tilt=null;card.classList.remove('active');for(const name of ['--x','--y','--rx','--ry'])card.style.removeProperty(name)}
+for(const name of ['pointerup','pointercancel','lostpointercapture'])card.addEventListener(name,settle);
+const tones=Array.from(document.querySelectorAll('[data-tone]'));
+function setTone(button){card.dataset.tier=button.dataset.tone;get('tier').textContent=button.textContent;tones.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))}
+tones.forEach(button=>button.addEventListener('click',()=>setTone(button)));
+get('reset').addEventListener('click',async()=>{
+ if(repacking)return;
+ repacking=true;controls.hidden=true;slot.inert=true;settle();sound('reset');
+ const speed=reduced.matches?1:280;
+ await slot.animate([{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:'translateY(38px) scale(.93)'}],
+   {duration:speed,easing:'cubic-bezier(.39,.05,.65,.46)',fill:'forwards'}).finished.catch(()=>{});
+ slot.hidden=true;slot.getAnimations().forEach(a=>a.cancel());
+ stage.classList.remove('revealed','clear-mouth');world.style.clipPath='';
+ const nextFront=frontTemplate.cloneNode(true), nextBack=backTemplate.cloneNode(true);
+ packet.replaceWith(nextFront);back.replaceWith(nextBack);packet=nextFront;back=nextBack;
+ gesture=get('gesture');inspect=get('inspect');bindGesture();bindInspect();
+ faceFront();setTone(tones[0]);resetCut();
+ await packet.animate([{opacity:0,transform:'translateY(28px) scale(.95)'},{opacity:1,transform:'translateY(0) scale(1)'}],
+   {duration:reduced.matches?1:360,easing:'cubic-bezier(.18,.72,.3,1)'}).finished.catch(()=>{});
+ opening=false;repacking=false;
+});
+get('copy').addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText('卤肉饭');ok=true}catch{} toast.textContent=ok?'已复制菜名':'当前环境无法复制';toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,1300)});
+</script></body></html>

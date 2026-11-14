@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卡包拟音对比</title>
+<style>
+body{font:16px/1.6 system-ui;margin:2rem auto;padding:0 1rem;max-width:42rem;background:#faf7f2;color:#292522}
+button{font:inherit;margin:.25rem;padding:.5rem .85rem}td,th{padding:.3rem;text-align:left}table{width:100%}
+</style>
+<h1>卡包拟音对比</h1>
+<p>A 用短行程塑料擦声，翻正留白。B 用包装实录片段，翻正时轻轻碰卡。试听音量以两套相同方式压低，未做响度归一。</p>
+<button id="a">试听 A</button><button id="b">试听 B</button><button id="stop">停止</button>
+<label>A 音量 <input id="volume-a" type="range" min="0" max="100" value="75"></label> <label>B 音量 <input id="volume-b" type="range" min="0" max="100" value="75"></label> <label><input id="mute" type="checkbox">静音</label><p id="status" role="status">待播放</p>
+<table><thead><tr><th>动作</th><th>相对开始</th><th>片段长度</th><th>播放增益 A / B</th></tr></thead>
+<tbody><tr><td>轻触</td><td>0 ms</td><td>80 ms</td><td>25% / 25%</td></tr>
+<tr><td>膜摩擦</td><td>140 ms</td><td>360 ms</td><td>30% / 30%</td></tr>
+<tr><td>封口脱离</td><td>560 ms</td><td>260 ms</td><td>32% / 32%</td></tr>
+<tr><td>卡片滑出</td><td>890 ms</td><td>330 ms</td><td>28% / 28%</td></tr>
+<tr><td>翻正</td><td>1360 ms</td><td>50 ms</td><td>静默 / 18%</td></tr>
+<tr><td>再来一包</td><td>2160 ms</td><td>280 ms</td><td>22% / 22%</td></tr></tbody></table>
+<p>录音片段的起点暂按原文件开头设置，实际剪辑点待试听确认。百分比为线性增益，文件实际响度有差异。</p>
+<p><a href="index.html">逐段试听</a> · <a href="README.md">来源与 CC0 许可</a></p>
+<script src="compare-audio.js"></script>
+<script>
+const clips = {
+  touch: 'foley-plastic-touch.wav', slide: 'foley-plastic-slide.wav',
+  crinkle: 'plastic-crinkle-561036.mp3', tear: 'plastic-opening-459139.mp3',
+  card: 'foley-card-slide.wav', reveal: 'foley-card-touch.wav', next: 'foley-paper-touch.wav',
+};
+const status = document.getElementById('status');
+let context, master, activeVolume;
+let sources = [];
+let timers = [];
+let version = 0;
+const buffers = new Map();
+function stop() {
+  version++;
+  for (const source of sources) { try { source.stop(); } catch {} }
+  for (const timer of timers) clearTimeout(timer);
+  sources = [];
+  timers = [];
+}
+async function decode(key) {
+  if (!buffers.has(key)) {
+    const bytes = Uint8Array.from(atob(localAudio[clips[key]]), letter => letter.charCodeAt(0));
+    buffers.set(key, context.decodeAudioData(bytes.buffer).catch(error => {
+      buffers.delete(key);
+      throw error;
+    }));
+  }
+  return buffers.get(key);
+}
+async function play(recorded) {
+  stop();
+  const token = version;
+  const events = [
+    ['touch',0,.08,.25,'轻触'],
+    [recorded ? 'crinkle' : 'slide',.14,.36,.30,'膜摩擦'],
+    ['tear',.56,.26,.32,'封口脱离'],
+    ['card',.89,.33,.28,'卡片滑出'],
+    ...(recorded ? [['reveal',1.36,.05,.18,'翻正']] : []),
+    ['next',2.16,.28,.22,'再来一包'],
+  ];
+  try {
+    context ??= new AudioContext();
+    await context.resume();
+    if (!master) { master = context.createGain(); master.connect(context.destination); }
+    if (token !== version) return;
+    activeVolume = recorded ? "volume-b" : "volume-a"; updateVolume();
+    const decoded = await Promise.all(events.map(([key]) => decode(key)));
+    if (token !== version) return;
+    const start = context.currentTime + .07;
+    for (const [index, [,offset,duration,level,label]] of events.entries()) {
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      source.buffer = decoded[index];
+      const end = Math.min(duration, source.buffer.duration);
+      const time = start + offset;
+      gain.gain.setValueAtTime(0,time);
+      gain.gain.linearRampToValueAtTime(level,time + Math.min(.004,end / 4));
+      gain.gain.setValueAtTime(level,time + end - Math.min(.022,end / 4));
+      gain.gain.linearRampToValueAtTime(0,time + end);
+      source.connect(gain).connect(master);
+      source.start(time,0,end);
+      sources.push(source);
+      timers.push(setTimeout(() => { status.textContent = label; }, (offset + .07) * 1000));
+    }
+    timers.push(setTimeout(() => { status.textContent = '播放完成'; }, 2600));
+  } catch (error) {
+    if (token === version) status.textContent = '当前浏览器无法加载本地音频，请使用逐段试听。';
+  }
+}
+function updateVolume() {
+  if (master) master.gain.value = document.getElementById('mute').checked ? 0 : Number(document.getElementById(activeVolume).value) / 100;
+}
+for (const id of ['volume-a','volume-b','mute']) document.getElementById(id).addEventListener('input', updateVolume);
+document.getElementById('a').onclick = () => play(false);
+document.getElementById('b').onclick = () => play(true);
+document.getElementById('stop').onclick = () => { stop(); status.textContent = '已停止'; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); status.textContent = '已停止'; } });
+</script>
+</html>
