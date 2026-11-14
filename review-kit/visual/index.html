@@ -17,16 +17,16 @@
 .front h2,.tier{position:absolute;z-index:2;margin:0;text-shadow:0 2px 8px #000}.front h2{font-size:25px;top:17px;left:15px}.tier{bottom:17px;left:15px;color:#fff7ea;font-size:14px;font-weight:600}
 .actions{display:grid;justify-items:center;gap:8px}.caption,.instruction{margin:0;font-size:12px;color:#bfb4c4}.caption{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
-.demo-pack{position:absolute;left:50%;top:68%;width:min(58vw,246px);height:32%;transform:translateX(-50%);z-index:2;pointer-events:none;background:#24202a url(mobile-prototype/pack.png) center 45%/100% auto;border-radius:4px 4px 12px 12px;box-shadow:0 9px 30px #0008}.demo-pack[hidden]{display:none}.extract{position:absolute;inset:0;display:grid;place-items:center}
+.demo-pack{position:absolute;left:50%;top:68%;width:min(58vw,246px);height:32%;transform:translateX(-50%);z-index:2;pointer-events:none;background:#24202a url(mobile-prototype/pack.png) center 45%/100% auto;border-radius:4px 4px 12px 12px;box-shadow:0 9px 30px #0008}.demo-pack[hidden]{display:none}.extraction-window{position:absolute;inset:0}.extraction-window.clipped{clip-path:inset(0 0 32% 0)}.extract{position:absolute;inset:0;display:grid;place-items:center}
 </style></head>
 <body><main><h1>三档卡面</h1>
 <div class="selector" role="group" aria-label="材质档次"><button data-tone="bronze" aria-pressed="true">青铜</button><button data-tone="silver" aria-pressed="false">白银</button><button data-tone="gold" aria-pressed="false">黄金</button></div>
 <div class="stage" id="stage" data-tier="bronze">
  <div class="halo" id="halo" aria-hidden="true"></div>
- <div class="demo-pack" id="demoPack" hidden></div><div class="extract" id="extract"><div class="rig"><div class="turn" id="turn"><article class="card" id="card" aria-label="卤肉饭">
+ <div class="demo-pack" id="demoPack" hidden></div><div class="extraction-window" id="extractionWindow"><div class="extract" id="extract"><div class="rig"><div class="turn" id="turn"><article class="card" id="card" aria-label="卤肉饭">
   <div class="face front"><div class="texture"></div><div class="light"></div><div class="local"></div><h2>卤肉饭</h2><span class="tier" id="tier">青铜</span></div>
   <div class="face back" aria-hidden="true">搞点饭吃吃</div>
- </article></div></div></div>
+ </article></div></div></div></div>
 </div>
 <div class="actions"><button id="replay">重播完整揭晓</button><p class="instruction">按住卡面拖动，查看局部反光</p></div>
 <p class="caption">菜品图为生成占位</p></main>
@@ -42,17 +42,18 @@ function rest(){
 }
 async function reveal(){
  const token=++sequence, pack=get('demoPack'), extract=get('extract');
+ const windowLayer=get('extractionWindow');windowLayer.classList.remove('clipped');
  rest();flip?.cancel();glow?.cancel();draw?.cancel();packExit?.cancel();halo.style.opacity='0';
  const style=getComputedStyle(stage), steady=Number(style.getPropertyValue('--quiet')), peak=Number(style.getPropertyValue('--peak'));
  if(reduced.matches){pack.hidden=true;halo.style.opacity=steady;return}
- pack.hidden=false;
+ pack.hidden=false;windowLayer.classList.add("clipped");
  const cardBounds=turn.getBoundingClientRect(), lip=pack.getBoundingClientRect().top;
  const start=lip-cardBounds.top, clear=lip-cardBounds.bottom-3;
  flip=turn.animate([{transform:'rotateY(-180deg)'},{transform:'rotateY(-180deg)'}],{duration:610,fill:'both'});
  draw=extract.animate([{transform:'translateY('+start+'px)'},{transform:'translateY('+clear+'px)'}],{duration:610,easing:'ease-out',fill:'both'});
  try{await draw.finished}catch{return}
  if(token!==sequence)return;
- flip.cancel();draw.cancel();
+ windowLayer.classList.remove("clipped");flip.cancel();draw.cancel();
  draw=extract.animate([{transform:'translateY('+clear+'px)'},{transform:'translateY(0)'}],{duration:560,easing:'ease-out'});
  flip=turn.animate([{transform:'rotateY(-180deg)'},{transform:'rotateY(0deg)'}],{duration:560,easing:'ease-out'});
  packExit=pack.animate([{opacity:1},{opacity:0,transform:'translate(-50%,30px)'}],{duration:350,fill:'both'});
